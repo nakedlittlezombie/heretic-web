@@ -57,11 +57,21 @@ COPY . .
 # Heretic itself + the web-server dependencies.  torch/torchvision are already
 # satisfied above, so the resolver keeps the cu126 builds instead of replacing
 # them with CPU wheels.
+#
+# sentencepiece + tiktoken: Heretic does not declare these, but transformers
+# needs whichever one a model's tokenizer is built on to convert a slow
+# tokenizer to a fast one (Llama-2/Gemma/Mistral/T5 -> sentencepiece;
+# GPT-2/Llama-3-style -> tiktoken).  Without them such models fail at load
+# with "Couldn't instantiate the backend tokenizer ...".  (This does NOT make
+# GGUF exports loadable — Heretic is transformers-only and needs an HF-format
+# model folder: config.json + tokenizer files + safetensors.)
 RUN --mount=type=cache,target=/root/.cache/uv \
     uv pip install \
       "./src" \
       fastapi==0.168.3 \
-      "uvicorn[standard]==0.58.0"
+      "uvicorn[standard]==0.58.0" \
+      sentencepiece \
+      tiktoken
 
 RUN mkdir -p /app/runs /hf
 
