@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Heretic Web</title>
+<link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+<div id="app">
+  <aside id="sidebar">
+    <div class="side-head">
+      <div class="logo">HERETIC<span> WEB</span></div>
+      <div class="row">
+        <button class="btn btn-accent" id="btn-new-run" style="flex:1">+ New Run</button>
+        <button class="btn btn-ghost" id="btn-settings" title="HF token & server settings">⚙</button>
+      </div>
+    </div>
+    <nav id="run-list"></nav>
+    <div class="side-foot">
+      <div id="gpu-info">checking…</div>
+    </div>
+  </aside>
+
+  <main id="main">
+    <div class="empty-state" id="empty-state">
+      <div>
+        <p style="font-size:22px;font-family:var(--mono);color:var(--accent)">heretic web</p>
+        <p>Create a run to start abliterating a model, or pick one from the sidebar.</p>
+      </div>
+    </div>
+
+    <div id="run-view" hidden>
+      <div id="run-head">
+        <div>
+          <h2 id="run-title">—</h2>
+          <div id="run-sub"></div>
+        </div>
+        <div id="run-controls">
+          <span class="badge" id="phase-badge">configured</span>
+          <button class="btn btn-accent" id="btn-start">▶ Start</button>
+          <button class="btn btn-danger" id="btn-stop" hidden>■ Stop</button>
+          <button class="btn btn-ghost btn-sm" id="btn-refresh" title="Refresh">⟳</button>
+          <button class="btn btn-ghost btn-sm" id="btn-delete-run" title="Delete run">🗑</button>
+        </div>
+      </div>
+
+      <div id="tabs">
+        <button class="tab active" data-tab="setup">Setup</button>
+        <button class="tab" data-tab="console">Console<span class="tdot" id="console-dot" hidden></span></button>
+        <button class="tab" data-tab="trials">Trials<span class="tdot" id="trials-dot" hidden></span></button>
+        <button class="tab" data-tab="actions">Actions</button>
+        <button class="tab" data-tab="config">Config</button>
+        <button class="tab" data-tab="files">Files</button>
+      </div>
+
+      <section class="tab-page" id="tab-setup"></section>
+
+      <section class="tab-page" id="tab-console" hidden>
+        <div id="console-wrap"><pre id="console"></pre></div>
+        <div id="console-input-bar">
+          <div class="dpad">
+            <button data-seq="up" title="Up">▲</button>
+            <button data-seq="down" title="Down">▼</button>
+            <button data-seq="left" title="Left">◀</button>
+            <button data-seq="right" title="Right">▶</button>
+            <button data-seq="space" title="Space / toggle">Space</button>
+            <button data-seq="enter" title="Enter">⏎</button>
+            <button data-seq="ctrlc" class="danger" title="Send Ctrl+C">Ctrl+C</button>
+            <button data-seq="ctrd" class="danger" title="Send Ctrl+D">Ctrl+D</button>
+          </div>
+          <input type="text" id="console-input" placeholder="Send a line to the process (chat messages, answers)…">
+          <button class="btn btn-sm" id="btn-send-line">Send</button>
+        </div>
+      </section>
+
+      <section class="tab-page" id="tab-trials" hidden></section>
+      <section class="tab-page" id="tab-actions" hidden></section>
+      <section class="tab-page" id="tab-config" hidden></section>
+      <section class="tab-page" id="tab-files" hidden></section>
+    </div>
+  </main>
+</div>
+
+<div id="chat-panel" hidden>
+  <div class="chat-head"><b>Chat</b><button class="btn btn-ghost btn-sm" id="chat-close">✕ end</button></div>
+  <div id="chat-log"></div>
+  <div id="chat-input-bar">
+    <input type="text" id="chat-input" placeholder="Message the model… (Enter to send)">
+    <button class="btn btn-accent btn-sm" id="chat-send">Send</button>
+  </div>
+</div>
+
+<div id="toasts"></div>
+<div id="modal-root"></div>
+<script src="/static/app.js"></script>
+</body>
+</html>

@@ -1,0 +1,18 @@
+# Local environment — ports, host paths, HF token.  .env.example is the template.
+.env
+
+# Host virtualenv + Python caches (the image builds its own venv).
+.venv/
+__pycache__/
+*.py[cod]
+
+# Run artifacts live in RUNS_DIR on the host, mounted into the container.
+runs/
+*.log
+
+# Heretic reference tree (p-e-w/heretic — AGPL-3.0, upstream archived).
+# Needed to build the image (the Dockerfile installs it) and for the preset
+# config.*.toml files, but not published in this repo.  Clone it before
+# building from source:
+#     git clone https://github.com/p-e-w/heretic src
+src/

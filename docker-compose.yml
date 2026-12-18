@@ -1,0 +1,64 @@
+# =============================================================================
+#  Heretic Web — production compose (pulls the published image)
+#
+#  Uses nakedzombie/heretic-web from Docker Hub.  To build from source
+#  instead, use the dev file:
+#      docker compose -f docker-compose-dev.yml up --build
+#
+#  Host requirements: Docker Engine, the NVIDIA driver, and the NVIDIA
+#  Container Toolkit, so the `deploy.resources.reservations.devices` block below
+#  can hand a GPU to the container.  Sanity check:
+#      nvidia-ctk --version
+#      docker info 2>/dev/null | grep -i runtimes      # should list `nvidia`
+#
+#  Usage:
+#      cp .env.example .env       # set MODELS_DIR (required) + optional HF token
+#      docker compose up -d
+#      # then open http://localhost:$HERETIC_WEB_PORT (default 8285)
+# =============================================================================
+
+services:
+  heretic-web:
+    image: nakedzombie/heretic-web:latest
+    container_name: heretic-web
+    # Correct signal forwarding + zombie reaping (tini as PID 1).
+    init: true
+    restart: unless-stopped
+    ports:
+      # "host:container", both driven by HERETIC_WEB_PORT from .env.
+      - "${HERETIC_WEB_PORT:-8285}:${HERETIC_WEB_PORT:-8285}"
+    environment:
+      HERETIC_WEB_HOST: "0.0.0.0"
+      HERETIC_WEB_PORT: "${HERETIC_WEB_PORT:-8285}"
+      HF_HOME: "/hf"
+      # Container-side root of the in-app file browser (host dir mounted at /models).
+      MODELS_DIR: "/models"
+      # Optional: lets Heretic download gated / private Hugging Face models.
+      # Set HF_TOKEN=hf_xxx in a .env file next to this compose file.
+      HF_TOKEN: "${HF_TOKEN:-}"
+    volumes:
+      # Run directories: config.toml, optuna journal, checkpoints, outputs.
+      - "${RUNS_DIR:-/home/naked/ai/heretic/runs}:/app/runs"
+      # Hugging Face cache — persists downloaded model weights across restarts.
+      - "${HF_CACHE_DIR:-/home/naked/ai/LLModels}:/hf"
+      # Local models: point MODELS_DIR in .env at a host folder with HF-format
+      # models.  It appears as /models in the container and is the starting
+      # point of the in-app file browser.
+      - "${MODELS_DIR:?MODELS_DIR must be set in .env — host dir with HF-format models}:/models"
+      # /hf/StrataModels is a symlink to /home/naked/StrataModels on the host.
+      # Bind mounts don't follow symlinks that leave the mounted tree, so mount
+      # the target at the same absolute path to keep the link resolvable here.
+      - "${STRATA_MODELS_DIR:-/home/naked/StrataModels}:/home/naked/StrataModels"
+    # Bigger /dev/shm helps batched evaluation and NCCL.
+    shm_size: "8gb"
+    # --- GPU -------------------------------------------------------------------
+    # Gives the container the NVIDIA GPU(s).  Set `count` to a number (e.g. 1)
+    # to expose only some GPUs, or delete this whole `deploy` block to run
+    # CPU-only (Heretic then falls back to CPU).
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - driver: nvidia
+              count: all
+              capabilities: [gpu]
